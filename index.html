@@ -682,6 +682,20 @@ svg.leaflet-image-layer.leaflet-interactive path {
 #tb td:nth-child(1),#tbNew td:nth-child(1){order:-2;grid-column:1/-1}
 .tscroll td[colspan]{grid-column:1/-1}
 }
+
+/* 2026-12-02 모바일 2차: 좌우로 밀리는 곳 전부 막기 */
+@media(max-width:600px){
+html,body{overflow-x:clip;max-width:100%}
+body{touch-action:pan-y pinch-zoom}
+.tabs{flex-wrap:wrap;overflow:visible;position:static!important;gap:4px 2px;padding-block:8px}
+.tab{padding:7px 10px;font-size:13.5px}
+.list{max-height:none!important;overflow:visible!important;margin:0}
+.li{min-width:0}.li>div:not(.r){min-width:0;flex:1 1 auto}
+.li .n,.li .m{overflow-wrap:anywhere}
+.li .r{white-space:normal;max-width:42%;flex:none}
+.list.clip>.li:nth-child(n+9){display:none}
+.more{display:block;width:100%;margin:6px 0 2px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--soft);font-weight:700;color:var(--ink);font-size:14px}
+}
 </style>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -1071,6 +1085,10 @@ window.addEventListener("hashchange",openHash);
 // 2026-12-02 모바일 카드용: 칸마다 제목 붙이기
 (function(){function lab(tb){var t=tb.closest("table");if(!t)return;var hs=[].map.call(t.querySelectorAll("thead th"),function(h){return h.textContent.trim()});tb.querySelectorAll("tr").forEach(function(tr){[].forEach.call(tr.children,function(td,i){if(!td.hasAttribute("data-l"))td.setAttribute("data-l",hs[i]||"")})})}
 ["tb","tbNew","tbIntro"].forEach(function(id){var tb=document.getElementById(id);if(!tb)return;lab(tb);new MutationObserver(function(){lab(tb)}).observe(tb,{childList:true})})})();
+
+// 2026-12-02 모바일 2차: 긴 목록은 8곳만 보이고 「더 보기」
+(function(){function clip(el){if(innerWidth>600){el.classList.remove("clip");var o=el.nextElementSibling;if(o&&o.classList.contains("more"))o.remove();return}var n=el.querySelectorAll(":scope>.li").length;var b=el.nextElementSibling;if(!(b&&b.classList.contains("more"))){b=null}if(n<=8||el.dataset.all){el.classList.remove("clip");if(b)b.remove();return}el.classList.add("clip");if(!b){b=document.createElement("button");b.className="more";el.after(b);b.onclick=function(){el.dataset.all="1";el.classList.remove("clip");b.remove()}}b.textContent="더 보기 ("+(n-8)+"곳 더)"}
+document.querySelectorAll(".list").forEach(function(el){clip(el);new MutationObserver(function(){delete el.dataset.all;clip(el)}).observe(el,{childList:true})})})();
 afterLogin().then(openHash).catch(function(){document.getElementById("login").style.display="flex"});
 </script></body></html>
 
