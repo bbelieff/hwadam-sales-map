@@ -665,6 +665,23 @@ svg.leaflet-image-layer.leaflet-interactive path {
 		print-color-adjust: exact;
 		}
 	}
+
+/* 2026-12-02 모바일: 표를 화면폭 카드로, 안쪽 스크롤 없이 페이지째 내려가게 */
+@media(max-width:600px){
+.tscroll{max-height:none!important;overflow:visible!important;border:0!important;background:none!important;border-radius:0!important}
+.tscroll table{min-width:0!important;width:100%;font-size:13.5px}
+.tscroll thead{display:none}
+.tscroll tbody{display:block}
+.tscroll tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin:0 0 8px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.tscroll td{display:block;padding:0!important;border:0!important;text-align:left!important;min-width:0;overflow-wrap:anywhere;white-space:normal}
+.tscroll td::before{content:attr(data-l);display:block;font-size:11px;font-weight:700;color:#667085;margin-bottom:1px}
+.tscroll td:empty{display:none}
+#tb td:nth-child(3),#tbNew td:nth-child(2),#tbIntro td:nth-child(1),#tbIntro td:nth-child(4){grid-column:1/-1}
+#tb td:nth-child(3),#tbNew td:nth-child(2),#tbIntro td:nth-child(1){order:-1;font-size:15.5px}
+#tb td:nth-child(3)::before,#tbNew td:nth-child(2)::before,#tbIntro td:nth-child(1)::before,#tb td:nth-child(1)::before,#tbNew td:nth-child(1)::before{display:none}
+#tb td:nth-child(1),#tbNew td:nth-child(1){order:-2;grid-column:1/-1}
+.tscroll td[colspan]{grid-column:1/-1}
+}
 </style>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -1050,6 +1067,10 @@ document.getElementById("glogin").onclick=function(e){e.preventDefault();documen
 document.getElementById("fMine").onclick=function(){if(!ME){toast("로그인해야 내 담당을 볼 수 있어요.");return}var s=document.getElementById("fOwner");var has=[].slice.call(s.options).some(function(o){return o.value===ME.name});if(!has){toast("영업DB에 내 담당으로 저장된 단지가 아직 없어요.");return}s.value=ME.name;document.querySelectorAll("#fTier input").forEach(function(x){x.checked=true});renderMapList()};
 function openHash(){var m=location.hash.match(/^#c=(.+)$/);if(!m)return;var r=findRow(decodeURIComponent(m[1]));if(r)openD(r)}
 window.addEventListener("hashchange",openHash);
+
+// 2026-12-02 모바일 카드용: 칸마다 제목 붙이기
+(function(){function lab(tb){var t=tb.closest("table");if(!t)return;var hs=[].map.call(t.querySelectorAll("thead th"),function(h){return h.textContent.trim()});tb.querySelectorAll("tr").forEach(function(tr){[].forEach.call(tr.children,function(td,i){if(!td.hasAttribute("data-l"))td.setAttribute("data-l",hs[i]||"")})})}
+["tb","tbNew","tbIntro"].forEach(function(id){var tb=document.getElementById(id);if(!tb)return;lab(tb);new MutationObserver(function(){lab(tb)}).observe(tb,{childList:true})})})();
 afterLogin().then(openHash).catch(function(){document.getElementById("login").style.display="flex"});
 </script></body></html>
 
