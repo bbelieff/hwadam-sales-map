@@ -61,5 +61,47 @@ for hm, sido, name, dev, addr, units, mv, avg, lodging in raw["rows"]:
         "top": False, "lat": lat, "lng": lng, "prec": "시군구 중심",
         "src": "청약홈", "ev": [],
     })
+# ---- 2차: 부산·울산·경남 (전월세 실거래 → 건축물대장) ----
+bue = json.loads((root / "data/officetel_bue_raw.json").read_text(encoding="utf-8"))
+gp = root / "data/officetel_bue_geo.json"
+geo = json.loads(gp.read_text(encoding="utf-8")) if gp.exists() else {}
+SIDO_OF = {"26": "부산", "31": "울산", "48": "경남"}
+norm = lambda t: re.sub(r"[\s()（）]|오피스텔", "", t or "")
+bue_out = []
+for idx, (sig, umd, jibun, name, by, deals, amin, amax, bj, ho, hh, apr, otrows, road) in enumerate(bue["rows"]):
+    if 0 < ho < 50:      # 50실 미만 소형은 제외(관리단 영업 대상으로 작음)
+        continue
+    sido = SIDO_OF[sig[:2]]
+    sgg = names.get(sig, "")
+    ok_apr = bool(re.match(r"^20(19|2\d)\d{4}$", apr or ""))
+    mv = f"{apr[:4]}-{apr[4:6]}" if ok_apr else f"{by}-07"
+    if mv < "2021-12":   # 사용승인 5년 초과(하자 담보기간 대부분 끝남)는 지도와 같은 기준으로 뺀다
+        continue
+    g = geo.get(str(idx))
+    if g:
+        lat, lng, prec = g[0], g[1], "주소(" + g[2] + ")"
+    else:
+        lat, lng = S["sigCent"].get(sig) or [None, None]
+        prec = "시군구 중심"
+    if re.match(r"^\(|^주건축물|업무시설$", name):
+        name = f"{umd} {jibun} 오피스텔"
+    addr = (road or "").strip() or f"{sido} {sgg} {umd} {jibun}"
+    bue_out.append({
+        "grp": "오피스텔(건축물대장)", "kind": "오피스텔",
+        "n": name, "kn": None, "kc": None,
+        "sido": sido, "sgg": sgg, "sigc": sig,
+        "hh": ho or None, "unitLabel": "실",
+        "mv": mv, "aprDay": apr if ok_apr else "", "aprExact": ok_apr,
+        "avgArea": round((amin + amax) / 2, 1), "areaRange": [amin, amax],
+        "rentDeals2y": deals,
+        "con": "", "dev": "", "addr": addr,
+        "link": "https://map.naver.com/p/search/" + addr.split(" (")[0],
+        "top": False, "lat": lat, "lng": lng, "prec": prec,
+        "src": "건축물대장", "ev": [],
+    })
+# 같은 건물이 청약홈에도 있으면 건축물대장 쪽(실제 사용승인일)을 남긴다
+have = {(o["sido"], norm(o["n"])) for o in bue_out}
+out = [o for o in out if (o["sido"], norm(o["n"])) not in have] + bue_out
+
 (root / "data/officetel_extra.json").write_text(json.dumps(out, ensure_ascii=False, indent=0), encoding="utf-8")
-print(len(out), "건 저장, 시군구 못 찾음:", miss)
+print(len(out), "건 저장(건축물대장", len(bue_out), "건 포함), 시군구 못 찾음:", miss)
