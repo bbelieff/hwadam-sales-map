@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta name="robots" content="noindex,nofollow">
-<meta name="hwadam-build" content="2026-12-02 field-training rules"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="claude:viewport-fit-sides" content="cover">
+<meta name="hwadam-build" content="2026-12-02 field-training rules v2"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="claude:viewport-fit-sides" content="cover">
 <title>화담 하자 영업기회 시스템</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;700&family=Noto+Sans+KR:wght@400;700;800&display=swap" rel="stylesheet">
@@ -1075,7 +1075,7 @@ document.getElementById("cSort").onclick=function(){var rows=courseRows().filter
 document.getElementById("cClear").onclick=function(){var b=this;if(b._arm){setCourse([]);b._arm=0;b.textContent="🗑 비우기";toast("코스를 비웠어요.");return}b._arm=1;b.textContent="한 번 더 누르면 비워요";setTimeout(function(){b._arm=0;b.textContent="🗑 비우기"},3000)};
 document.getElementById("cCopy").onclick=function(){var t="[출장 코스] "+new Date().toLocaleDateString("ko-KR")+"\n"+courseRows().map(function(r,i){return (i+1)+". "+r.name+(r.loc?" ("+r.loc+")":"")+(r.hh?" "+r.hh+"세대":"")+(r.apprS?" · 승인 "+r.apprS:"")}).join("\n");copyTxt(t,this)};
 // 방문 체크 양식
-function checkTpl(r){var two=r.dl&&r.dl[0]?fmtD(r.dl[0].d):"?";return "["+r.name+"] 방문 체크 "+new Date().toISOString().slice(0,10)+"\n① 사용승인 "+(r.apprS||"확인 필요")+" / 2년차 "+two+(r.nextS?" / 다음 만료 "+r.nextS:"")+"\n   → 현장 확인: \n② 입대의 구성: 있음/없음 · 회장 성향: \n③ 진단업체 선정: 있음/없음(업체명: ) · 타 법인 접촉: 있음/없음(로펌명: )"+(isOT(r.type)?"\n④ (집합건물) 분양률: __% · 관리단 구성: 있음/없음 · 관리인/소장 영향력: ":"")+"\n⑤ 실제 입주 시작 시점: · 시행·시공사 재무 위험(회생·워크아웃): 없음/있음\n- 만난 사람: 관리소장 / 회장 / 동대표 / 기타\n- 다음 행동·재방문 시점: \n(세대 "+(r.hh||"?")+" · 시공 "+(r.con||"?")+")"}
+function checkTpl(r){var two=r.dl&&r.dl[0]?fmtD(r.dl[0].d):"?";return "["+r.name+"] 방문 체크 "+new Date().toISOString().slice(0,10)+"\n① 사용승인 "+(r.apprS||"확인 필요")+" / 2년차 "+two+(r.nextS?" / 다음 만료 "+r.nextS:"")+"\n   → 현장 확인: \n② 입대의 구성: 있음/없음 · 회장 성향: \n③ 진단업체 선정: 있음/없음(업체명: ) · 타 법인 접촉: 있음/없음(로펌명: )"+(isOT(r.type)?"\n④ (집합건물) 분양률: __% · 관리단 구성: 있음/없음 · 관리인/소장 영향력: ":"")+"\n"+(isOT(r.type)?"⑤":"④")+" 실제 입주 시작 시점: · 시행·시공사 재무 위험(회생·워크아웃): 없음/있음\n- 만난 사람: 관리소장 / 회장 / 동대표 / 기타\n- 다음 행동·재방문 시점: \n(세대 "+(r.hh||"?")+" · 시공 "+(r.con||"?")+")"}
 // 진단업체(소개)
 function renderIntro(){var kw=document.getElementById("iReg").value.trim();var m={};ROWS.concat(EXTRA).forEach(function(r){if(!kwHit(r,kw))return;((r.en&&r.en.ev)||[]).forEach(function(e){if(e.t!=="diag"||!e.f)return;var f=e.f.trim();var o=m[f]||(m[f]={f:f,n:0,last:"",rows:{}});if(!o.rows[r.id]){o.rows[r.id]=r;o.n++}if(e.d>o.last)o.last=e.d})});
 var arr=Object.values(m).sort(function(a,b){return b.n-a.n||b.last.localeCompare(a.last)});document.getElementById("iCnt").textContent="업체 "+arr.length+"곳";
